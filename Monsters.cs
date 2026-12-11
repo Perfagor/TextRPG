@@ -34,7 +34,7 @@ public class Goblin : Monster
     public Goblin(int herolevel) : base("Гоблин", 20, 6, herolevel) { }
     public override void Attack(GameData target)
     {
-        var (critDamage, isCritAttack) = RollDamage(critChance: 25, multiplier: 2.0);
+        var (critDamage, isCritAttack) = RollDamage(critChance: 50, multiplier: 2.0);
         target.TakeDamage(critDamage);
         Console.WriteLine(isCritAttack ? $"{Name} наносит критический удар кинжалом! на {critDamage} (Текущее HP: {target.Health} / {target.MaxHealth} )"
             : $"{Name} наносит удар кинжалом на {critDamage} (Текущее HP: {target.Health} / {target.MaxHealth} )");
