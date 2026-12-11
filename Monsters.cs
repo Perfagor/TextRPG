@@ -27,7 +27,6 @@
     {
         target.TakeDamage(Damage);
         if (target.Health < 0) target.Health = 0;
-        Console.WriteLine($"{Name} атакует и наносит {Damage} урона! (Текущее HP: {target.Health} / {target.MaxHealth} )");
     }
 }
 public class Goblin : Monster
@@ -105,5 +104,35 @@ public class OldVampire : VampireRace
             ? $"{Name} проводит стремительный выпад и кусает вас на {totalDamage} урона! (Текущее HP:  {target.Health} / {target.MaxHealth} )"
             : $"{Name} изящно обходит вас и ранит когтями на {totalDamage} урона! (Текущее HP:  {target.Health} / {target.MaxHealth} )");
         SelfHeal(15);
+    }
+}
+public class RedDragon : Monster
+{
+    private int _turnCounter = 0;
+    public RedDragon(int heroLevel)
+        : base("Древний Красный Дракон", health: 140, damage: 16, heroLevel, baseGold: 250) { }
+    public override void Attack(GameData target)
+    {
+        _turnCounter++;
+        if (_turnCounter % 3 == 0)
+        {
+            int fireDamage = Damage * 2;
+            target.TakeDamage(fireDamage);
+            Console.WriteLine($"{Name} испепеляет вас ОГНЕННЫМ ДЫХАНИЕМ! на {fireDamage} урона! (Ваше HP: {target.Health}/{target.MaxHealth})");
+        }
+        else
+        {
+            var (totalDamage, isCrit) = RollDamage(critChance: 20, multiplier: 1.5);
+            target.TakeDamage(totalDamage);
+            Console.WriteLine(isCrit
+                ? $"{Name} сокрушает вас мощным ударом хвоста на {totalDamage} урона! (Ваше HP: {target.Health}/{target.MaxHealth})"
+                : $"{Name} полосует вас когтями на {totalDamage} урона! (Ваше HP: {target.Health}/{target.MaxHealth})");
+        }
+        if ( _turnCounter % 2 == 0)
+        {
+            int healAmount = 30;
+            Heal(healAmount);
+            Console.WriteLine($"{Name} быстро регенерирует, он восстановил {healAmount} HP! (HP Древнего Красного Дракона: {Health} / {MaxHealth} )");
+        }
     }
 }

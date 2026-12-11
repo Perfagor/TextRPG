@@ -206,6 +206,12 @@ static void VisitShop(GameData data)//method VisitShop
 static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeon
 {
     Console.WriteLine("\nВы осторожно спускаетесь в тёмное подземелье...");
+    if (data.Level >= 5)
+    {
+        Console.WriteLine("⚠️ Земля под ногами дрожит... Вы вошли в логово Хранителя Подземелья!");
+        StartBattle(data, dataPath, isBossFight: true);
+        return;
+    }
     int eventRoll = Random.Shared.Next(100);
     switch (eventRoll)
     {
@@ -234,10 +240,9 @@ static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeo
             break;
     }
 }
-static void StartBattle(GameData data, string dataPath)//method ExploreDungeon
+static void StartBattle(GameData data, string dataPath, bool isBossFight = false)//method ExploreDungeon
 {
-    Console.WriteLine("\nВы спускаетесь в тёмное подземелье");
-    Monster enemy = SpawnRandomMonster(data.Level);
+    Monster enemy = isBossFight ? new RedDragon(data.Level) : SpawnRandomMonster(data.Level);
     Console.WriteLine($"На вас напал {enemy.Name}! HP:{enemy.Health} Базовый урон: {enemy.Damage}");
     while (data.Health > 0 && enemy.Health > 0)
     {
@@ -247,6 +252,11 @@ static void StartBattle(GameData data, string dataPath)//method ExploreDungeon
         string actionInFight = Console.ReadLine()?.Trim() ?? "1";
         if (actionInFight == "2")
         {
+            if (isBossFight)
+            {
+                Console.WriteLine("Выход завален камнями! От финального босса нельзя сбежать!");
+                continue;
+            }
             if (TryEscape(escapeChance: 50))
             {
                 return;
@@ -272,12 +282,20 @@ static void StartBattle(GameData data, string dataPath)//method ExploreDungeon
     }
     if (data.Health > 0)
     {
-        data.Level++;
-        data.MaxHealth += 15;
-        data.Gold += enemy.GoldReward;
-        data.Inventory.Add("Зелье здоровья");
-        Console.WriteLine($"ПОБЕДА! {enemy.Name} повержен!");
-        Console.WriteLine($"Вы достигли {data.Level} уровня и нашли в трофеях «Зелье здоровья»!");
+        if (!isBossFight)
+        {
+            data.Level++;
+            data.MaxHealth += 15;
+            data.Gold += enemy.GoldReward;
+            data.Inventory.Add("Зелье здоровья");
+            Console.WriteLine($"ПОБЕДА! {enemy.Name} повержен!");
+            Console.WriteLine($"Вы достигли {data.Level} уровня и нашли в трофеях «Зелье здоровья»!");
+        }
+        else
+        {
+            Console.WriteLine($"Поздравляем {data.Name}! Вы смогли пройти игру и заполучить источник всемогущей силы - сердце дракона! Оно добавлено в ваш инвентарь");
+            data.Inventory.Add("Сердце Красного Дракона");
+        }
     }
     else
     {
