@@ -110,7 +110,7 @@ public class RedDragon : Monster
 {
     private int _turnCounter = 0;
     public RedDragon(int heroLevel)
-        : base("Древний Красный Дракон", health: 140, damage: 16, heroLevel, baseGold: 250) { }
+        : base("Древний Красный Дракон", health: 100, damage: 16, heroLevel, baseGold: 250) { }
     public override void Attack(GameData target)
     {
         _turnCounter++;
@@ -130,7 +130,7 @@ public class RedDragon : Monster
         }
         if ( _turnCounter % 2 == 0)
         {
-            int healAmount = 30;
+            int healAmount = 25;
             Heal(healAmount);
             Console.WriteLine($"{Name} быстро регенерирует, он восстановил {healAmount} HP! (HP Древнего Красного Дракона: {Health} / {MaxHealth} )");
         }

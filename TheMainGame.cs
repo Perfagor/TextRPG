@@ -80,6 +80,8 @@ static GameData CreateNewGame(string path, JsonSerializerOptions options)//mehto
         }
     }
     SaveGame(newData, path, options);
+    Console.WriteLine($"Герой {newData.Name}, твоя задача достичь 5 уровня и победить злого Хранителя Подземелья.");
+    Console.WriteLine("Побеждай врагов и с этим повышай свой уровень. Удачи!");
     return newData;
 }
 static void SaveGame(GameData data, string path, JsonSerializerOptions options)//method SaveGame
@@ -129,7 +131,7 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
                 ExploreDungeon(data, path);
                 break;
             case "2":
-                OpenInventory(data);
+                OpenInventory(data, path);
                 break;
             case "3":
                 VisitShop(data);
@@ -145,7 +147,7 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
     }
     Console.WriteLine("☠️ Ваш герой пал в бою! Игра окончена.");
 }
-static void OpenInventory(GameData data)//method OpenInventory
+static void OpenInventory(GameData data, string path)//method OpenInventory
 {
     Console.WriteLine("\n=== ВАШ РЮКЗАК ===");
 
@@ -161,10 +163,57 @@ static void OpenInventory(GameData data)//method OpenInventory
     {
         Console.WriteLine($"   - {itemText}");
     }
-    Console.Write("\nНажмите «1», чтобы выпить Зелье здоровья, или Enter для возврата в меню: ");
-    if (Console.ReadLine()?.Trim() == "1")
+    bool hasDragonHeart = data.Inventory.Contains("Сердце Красного Дракона");
+    Console.WriteLine("\nДействия в рюкзаке:");
+    Console.WriteLine("1 — Выпить Зелье здоровья");
+    if (hasDragonHeart)
     {
-        data.UseHealthPotion();
+        Console.WriteLine("2 — Использовать Сердце Красного Дракона");
+    }
+    Console.Write("Выберите действие (или Enter для возврата в меню): ");
+    switch (Console.ReadLine()?.Trim())
+    {
+        case "1":
+            data.UseHealthPotion();
+            break;
+        case "2" when hasDragonHeart:
+            Console.WriteLine("\nВы хотите поглотить или уничтожить Сердце Красного Дракона");
+            Console.WriteLine("1.Поглотить");
+            Console.WriteLine("2.Уничтожить");
+            string choice = Console.ReadLine()?.Trim() ?? "";
+            switch (choice)
+            {
+                case "1":
+                    data.Inventory.Remove("Сердце Красного Дракона");
+                    Console.WriteLine($"\n{data.Name} достаёт сердце из рюкзака, и поглощает его");
+                    DramaticPrint("В сердце просыпается огонь", 2000);
+                    DramaticPrint("Вы чувствуюте безграничную силу!", 2000);
+                    DramaticPrint("В глазах начинает бушевать ярость!", 2000);
+                    DramaticPrint("Кожа покрывается чешуёй, броня ломается, всё становится таким маленьким", 2000);
+                    DramaticPrint("Похоже новым Хранителем Подземелья стали вы", 3000);
+                    DramaticPrint("\n=== Концовка(1 из 2) 'ЗАПРЕТНЫЙ ПЛОД' ===", 2000);
+                    DeleteSave(path);
+                    Environment.Exit(0);
+                    break;
+                case "2":
+                    data.Inventory.Remove("Сердце Красного Дракона");
+                    Console.WriteLine($"\n{data.Name} кидает сердце на землю и протыкает его своим клинком");
+                    DramaticPrint("Пред героем встаёт Король", 3000);
+                    TypewriterPrint("'Поздравляю тебя герой!' - проговорил он.", 35, 2000);
+                    TypewriterPrint("Ты выполнил своё предназначение, а потому...", 35, 2000);
+                    TypewriterPrint("Можешь выбрать любую награду, что пожелаешь...", 35, 2000);
+                    string reward = Console.ReadLine()?.Trim() ?? "";
+                    if (string.IsNullOrWhiteSpace(reward)) reward = "вечную славу и полцарства";
+                    TypewriterPrint($"Хорошо, я дарую тебе {reward}", 35, 2000);
+                    DramaticPrint("\n=== Концовка(2 из 2) 'СПАСИТЕЛЬ КОРОЛЕВСТВА' ===", 2000);
+                    DeleteSave(path);
+                    Environment.Exit(0);
+                    break;
+                default:
+                    Console.WriteLine("Вы передумали и убрали сердце обратно в рюкзак.");
+                    break;
+            }
+            break;
     }
 }
 static void VisitShop(GameData data)//method VisitShop
@@ -208,7 +257,9 @@ static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeo
     Console.WriteLine("\nВы осторожно спускаетесь в тёмное подземелье...");
     if (data.Level >= 5)
     {
-        Console.WriteLine("⚠️ Земля под ногами дрожит... Вы вошли в логово Хранителя Подземелья!");
+        DramaticPrint("Земля под ногами начинает мелко дрожать...", 1500);
+        DramaticPrint("Из глубины пещеры доносится оглушительный рёв и повеяло жаром...", 2000);
+        TypewriterPrint("'Кто осмелился потревожить мой сон, смертный?'", 45, 1200);
         StartBattle(data, dataPath, isBossFight: true);
         return;
     }
@@ -326,4 +377,19 @@ static Monster SpawnRandomMonster(int heroLevel)//method SpawnRandomMonster
         3 => new MaceSkeleton(heroLevel),
         _ => new OldVampire(heroLevel)
     };
+}
+static void DramaticPrint(string text, int delayMs = 1500)//method DramaticPrint
+{
+    Console.WriteLine(text);
+    Thread.Sleep(delayMs);
+}
+static void TypewriterPrint(string text, int charDelayMs = 35, int endPauseMs = 1000)//method TypewriterPrint
+{
+    foreach (char c in text)
+    {
+        Console.Write(c);
+        Thread.Sleep(charDelayMs);
+    }
+    Console.WriteLine();
+    Thread.Sleep(endPauseMs);
 }
