@@ -11,7 +11,7 @@ var jsonData = new JsonSerializerOptions
 };
 GameData? currentData = LoadGame(dataPath, jsonData);
 if (currentData == null) return;
-Console.WriteLine($"Игра успешно запущена! Герой: {currentData.Name}, Уровень: {currentData.Level}, HP: {currentData.Health})");
+Console.WriteLine($"\nИгра успешно запущена! Герой: {currentData.Name}, Уровень: {currentData.Level}, HP: {currentData.Health})");
 RunMainMenu(currentData, dataPath, jsonData);
 
 
@@ -136,11 +136,11 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
 }
 static void OpenInventory(GameData data)
 {
-    Console.WriteLine("=== ВАШ РЮКЗАК ===");
+    Console.WriteLine("\n=== ВАШ РЮКЗАК ===");
 
     if (data.Inventory.Count == 0)
     {
-        Console.WriteLine("   (Пусто — побеждайте монстров в подземелье, чтобы добыть трофеи!)");
+        Console.WriteLine("\n(Пусто — побеждайте монстров в подземелье, чтобы добыть трофеи!)");
         return;
     }
     var groupedItems = data.Inventory
@@ -161,7 +161,7 @@ static void VisitShop(GameData data)
     while (true)
     { 
         int upgradeCost = 40 + (data.Level * 10);
-        Console.WriteLine($"=== ЛАВКА ТОРГОВЦА И КУЗНЕЦА (Ваше золото: {data.Gold} ) ===");
+        Console.WriteLine($"\n=== ЛАВКА ТОРГОВЦА И КУЗНЕЦА (Ваше золото: {data.Gold} ) ===");
         Console.WriteLine($"1. Купить Зелье здоровья — 25 золота");
         Console.WriteLine($"2. Заточить меч (+4 к базовому урону, сейчас: {data.BaseDamage}) — {upgradeCost} золота");
         Console.WriteLine($"3. Вернуться в главное меню");
@@ -194,7 +194,7 @@ static void VisitShop(GameData data)
 }
 static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeon
 {
-    Console.WriteLine("Вы спускаетесь в тёмное подземелье");
+    Console.WriteLine("\nВы спускаетесь в тёмное подземелье");
     Monster enemy = SpawnRandomMonster(data.Level);
     Console.WriteLine($"На вас напал {enemy.Name}! HP:{enemy.Health} Базовый урон: {enemy.Damage}");
     while (data.Health > 0 && enemy.Health > 0)
