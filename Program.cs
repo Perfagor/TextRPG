@@ -304,7 +304,7 @@ public class Monster : Character//родительный класс монстр
     }
     public virtual void Attack(GameData target)
     {
-        target.Health -= Damage;
+        target.TakeDamage(Damage);
         if (target.Health < 0) target.Health = 0;
         Console.WriteLine($"{Name} атакует и наносит {Damage} урона! (Текущее HP: {target.Health} / {target.MaxHealth} )");
     }
