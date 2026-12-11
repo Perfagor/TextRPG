@@ -141,7 +141,7 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
                 Console.WriteLine("Выходим...");
                 return;
             default:
-                Console.WriteLine("!Неизвестная команда! Введите 1, 2 или 3.");
+                Console.WriteLine("!Неизвестная команда! Введите 1, 2, 3, или 4.");
                 break;
         }
     }
@@ -255,7 +255,7 @@ static void VisitShop(GameData data)//method VisitShop
 static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeon
 {
     Console.WriteLine("\nВы осторожно спускаетесь в тёмное подземелье...");
-    if (data.Level >= 5)
+    if (data.Level >= 5 && !data.Inventory.Contains("Сердце Красного Дракона"))
     {
         DramaticPrint("Земля под ногами начинает мелко дрожать...", 1500);
         DramaticPrint("Из глубины пещеры доносится оглушительный рёв и повеяло жаром...", 2000);
