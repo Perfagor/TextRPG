@@ -1,11 +1,13 @@
 ﻿public class Monster : Character//родительный класс монстров
 {
     public int Damage { get; set; }
-    public Monster(string name, int health, int damage, int herolevel)
+    public int GoldReward { get; set; }
+    public Monster(string name, int health, int damage, int herolevel, int baseGold = 15)
     {
         Name = name;
         Health = health;
         Damage = damage;
+        GoldReward = baseGold;
         ScaleStatsByLevel(herolevel);
         MaxHealth = Health;
     }
@@ -13,6 +15,7 @@
     {
         Health += (int)(Health * 0.2 * heroLevel);
         Damage += (int)(Damage * 0.15 * heroLevel);
+        GoldReward += (int)(GoldReward * 0.25 * heroLevel);
     }
     protected (int finalDamage, bool isCrit) RollDamage(int critChance, double multiplier = 2.0)
     {

@@ -105,7 +105,8 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
         Console.WriteLine($"\n=== [ {data.Name} | Ур. {data.Level} | HP: {data.Health} ] ===");
         Console.WriteLine("1. Отправиться в подземелье");
         Console.WriteLine("2. Открыть инвентарь");
-        Console.WriteLine("3. Сохранить и выйти");
+        Console.WriteLine("3. Посетить лавку торговца и кузнеца");
+        Console.WriteLine("4. Сохранить и выйти");
         Console.Write("Выберите действие: ");
 
         string whatToDoChoice = Console.ReadLine()?.Trim() ?? "";
@@ -115,12 +116,13 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
             case "1":
                 ExploreDungeon(data, path);
                 break;
-
             case "2":
                 OpenInventory(data);
                 break;
-
             case "3":
+                VisitShop(data);
+                break;
+            case "4":
                 SaveGame(data, path, options);
                 Console.WriteLine("Выходим...");
                 return;
@@ -130,7 +132,7 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
                 break;
         }
     }
-    Console.WriteLine("\n☠️ Ваш герой пал в бою! Игра окончена.");
+    Console.WriteLine("☠️ Ваш герой пал в бою! Игра окончена.");
 }
 static void OpenInventory(GameData data)
 {
@@ -152,6 +154,42 @@ static void OpenInventory(GameData data)
     if (Console.ReadLine()?.Trim() == "1")
     {
         data.UseHealthPotion();
+    }
+}
+static void VisitShop(GameData data)
+{
+    while (true)
+    { 
+        int upgradeCost = 40 + (data.Level * 10);
+        Console.WriteLine($"=== ЛАВКА ТОРГОВЦА И КУЗНЕЦА (Ваше золото: {data.Gold} ) ===");
+        Console.WriteLine($"1. Купить Зелье здоровья — 25 золота");
+        Console.WriteLine($"2. Заточить меч (+4 к базовому урону, сейчас: {data.BaseDamage}) — {upgradeCost} золота");
+        Console.WriteLine($"3. Вернуться в главное меню");
+        Console.Write("Выберите товар: ");
+        string choice = Console.ReadLine()?.Trim() ?? "";
+        switch (choice)
+        {
+            case "1" when data.Gold >= 25:
+                data.Gold -= 25;
+                data.Inventory.Add("Зелье здоровья");
+                Console.WriteLine("Вы купили «Зелье здоровья»!");
+                break;
+
+            case "2" when data.Gold >= upgradeCost:
+                data.Gold -= upgradeCost;
+                data.BaseDamage += 4;
+                Console.WriteLine($"Кузнец заточил ваш клинок! Базовый урон вырос до {data.BaseDamage}.");
+                break;
+            case "1":
+            case "2":
+                Console.WriteLine("Недостаточно золота");
+                break;
+            case "3":
+                return;
+            default:
+                Console.WriteLine("Произошла ошибка попробуйте выбрать что-то из предложенных действий");
+                break;
+        }
     }
 }
 static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeon
@@ -194,6 +232,7 @@ static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeo
     {
         data.Level++;
         data.MaxHealth += 15;
+        data.Gold += enemy.GoldReward;
         data.Inventory.Add("Зелье здоровья");
         Console.WriteLine($"ПОБЕДА! {enemy.Name} повержен!");
         Console.WriteLine($"Вы достигли {data.Level} уровня и нашли в трофеях «Зелье здоровья»!");

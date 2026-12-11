@@ -1,6 +1,7 @@
 ﻿public class GameData : Character//герой и данные для сохранения
 {
     public int Level { get; set; } = 0;
+    public int Gold { get; set; } = 50;
     public int BaseDamage { get; set; } = 15;
     public int CritChance { get; set; } = 25;
     public List<string> Inventory { get; set; } = [];
