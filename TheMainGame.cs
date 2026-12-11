@@ -14,9 +14,6 @@ if (currentData == null) return;
 Console.WriteLine($"\nИгра успешно запущена! Герой: {currentData.Name}, Уровень: {currentData.Level}, HP: {currentData.Health})");
 RunMainMenu(currentData, dataPath, jsonData);
 
-
-
-
 static GameData? LoadGame(string path, JsonSerializerOptions options)//method LoadGame
 {
     try
@@ -40,7 +37,7 @@ static GameData? LoadGame(string path, JsonSerializerOptions options)//method Lo
                     Console.WriteLine($"Отлично тогда перейдём к созданию нового файла сохранения");
                     return CreateNewGame(path, options);
                 }
-                Console.WriteLine("Хорошо попробуйте сделать резервную копию фалйов, а потом создать новый файл сохранения для проверки целостности копии");
+                Console.WriteLine("Хорошо попробуйте сделать резервную копию файлов, а потом создать новый файл сохранения для проверки целостности копии");
                 return null;
             }
             return data;
@@ -98,6 +95,21 @@ static void SaveGame(GameData data, string path, JsonSerializerOptions options)/
         Console.WriteLine($"Не удалось сохранить игру: {ex.Message}");
     }
 }
+static void DeleteSave(string path)//method DeleteSave
+{
+    try
+    {
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+            Console.WriteLine("Файл сохранения успешно удалён.");
+        }
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Не удалось удалить сохранение: {ex.Message}");
+    }
+}
 static void RunMainMenu(GameData data, string path, JsonSerializerOptions options)//method RunMainMenu
 {
     while (data.Health > 0)
@@ -126,7 +138,6 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
                 SaveGame(data, path, options);
                 Console.WriteLine("Выходим...");
                 return;
-
             default:
                 Console.WriteLine("!Неизвестная команда! Введите 1, 2 или 3.");
                 break;
@@ -134,7 +145,7 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
     }
     Console.WriteLine("☠️ Ваш герой пал в бою! Игра окончена.");
 }
-static void OpenInventory(GameData data)
+static void OpenInventory(GameData data)//method OpenInventory
 {
     Console.WriteLine("\n=== ВАШ РЮКЗАК ===");
 
@@ -156,7 +167,7 @@ static void OpenInventory(GameData data)
         data.UseHealthPotion();
     }
 }
-static void VisitShop(GameData data)
+static void VisitShop(GameData data)//method VisitShop
 {
     while (true)
     { 
@@ -193,6 +204,37 @@ static void VisitShop(GameData data)
     }
 }
 static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeon
+{
+    Console.WriteLine("\nВы осторожно спускаетесь в тёмное подземелье...");
+    int eventRoll = Random.Shared.Next(100);
+    switch (eventRoll)
+    {
+        case < 60://0-59
+            StartBattle(data, dataPath);
+            break;
+        case < 75://60-74
+            int foundGold = 25 + (data.Level * 10);
+            data.Gold += foundGold;
+            Console.WriteLine($"Вы наткнулись на сундук! Внутри оказалось {foundGold} золота (Всего: {data.Gold}).");
+            break;
+        case < 90://75-89
+            int healAmount = 35;
+            int oldHp = data.Health;
+            data.Heal(healAmount);
+            Console.WriteLine($"Вы нашли светящийся алтарь! Он восстановил вам {data.Health - oldHp} HP (Текущее HP: {data.Health}/{data.MaxHealth}).");
+            break;
+        default://90-100
+            int trapDamage = 12 + (data.Level * 3);
+            data.TakeDamage(trapDamage);
+            Console.WriteLine($"Вы упали в яму с кольями! Они нанесли {trapDamage} урона (Текущее HP: {data.Health}/{data.MaxHealth}).");
+            if (data.Health <= 0)
+            {
+                DeleteSave(dataPath);
+            }
+            break;
+    }
+}
+static void StartBattle(GameData data, string dataPath)//method ExploreDungeon
 {
     Console.WriteLine("\nВы спускаетесь в тёмное подземелье");
     Monster enemy = SpawnRandomMonster(data.Level);
@@ -239,7 +281,7 @@ static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeo
     }
     else
     {
-        if (File.Exists(dataPath)) { File.Delete(dataPath); }
+        DeleteSave(dataPath);
     }
 }
 static bool TryEscape(int escapeChance)//method TryEscape

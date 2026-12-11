@@ -32,7 +32,6 @@
         int oldHealth = Health;
         Heal(40);
         int healed = Health - oldHealth;
-
         Console.WriteLine($"Вы выпили «Зелье здоровья» и восстановили {healed} HP! (Текущее HP: {Health} / {MaxHealth} )");
     }
 }
