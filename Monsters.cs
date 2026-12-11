@@ -130,7 +130,7 @@ public class RedDragon : Monster
         }
         if ( _turnCounter % 2 == 0)
         {
-            int healAmount = 25;
+            int healAmount = 10;
             Heal(healAmount);
             Console.WriteLine($"{Name} быстро регенерирует, он восстановил {healAmount} HP! (HP Древнего Красного Дракона: {Health} / {MaxHealth} )");
         }

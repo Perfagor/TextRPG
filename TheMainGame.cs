@@ -146,6 +146,7 @@ static void RunMainMenu(GameData data, string path, JsonSerializerOptions option
         }
     }
     Console.WriteLine("☠️ Ваш герой пал в бою! Игра окончена.");
+    ExitGame();
 }
 static void OpenInventory(GameData data, string path)//method OpenInventory
 {
@@ -193,9 +194,7 @@ static void OpenInventory(GameData data, string path)//method OpenInventory
                     DramaticPrint("Похоже новым Хранителем Подземелья стали вы", 3000);
                     DramaticPrint("\n=== Концовка(1 из 2) 'ЗАПРЕТНЫЙ ПЛОД' ===", 2000);
                     DeleteSave(path);
-                    Console.WriteLine("\nНажмите любую клавишу, чтобы выйти из игры...");
-                    Console.ReadKey(true);
-                    Environment.Exit(0);
+                    ExitGame();
                     break;
                 case "2":
                     data.Inventory.Remove("Сердце Красного Дракона");
@@ -209,9 +208,7 @@ static void OpenInventory(GameData data, string path)//method OpenInventory
                     TypewriterPrint($"Хорошо, я дарую тебе {reward}", 35, 2000);
                     DramaticPrint("\n=== Концовка(2 из 2) 'СПАСИТЕЛЬ КОРОЛЕВСТВА' ===", 2000);
                     DeleteSave(path);
-                    Console.WriteLine("\nНажмите любую клавишу, чтобы выйти из игры...");
-                    Console.ReadKey(true);
-                    Environment.Exit(0);
+                    ExitGame();
                     break;
                 default:
                     Console.WriteLine("Вы передумали и убрали сердце обратно в рюкзак.");
@@ -290,7 +287,9 @@ static void ExploreDungeon(GameData data, string dataPath)//method ExploreDungeo
             Console.WriteLine($"Вы упали в яму с кольями! Они нанесли {trapDamage} урона (Текущее HP: {data.Health}/{data.MaxHealth}).");
             if (data.Health <= 0)
             {
+                Console.WriteLine("☠️ Ваш герой умер от ловушки...");
                 DeleteSave(dataPath);
+                ExitGame();
             }
             break;
     }
@@ -396,4 +395,10 @@ static void TypewriterPrint(string text, int charDelayMs = 35, int endPauseMs = 
     }
     Console.WriteLine();
     Thread.Sleep(endPauseMs);
+}
+static void ExitGame(string message = "\nНажмите любую клавишу, чтобы выйти из игры...")//method ExitGame
+{
+    Console.WriteLine(message);
+    Console.ReadKey(true);
+    Environment.Exit(0);
 }
