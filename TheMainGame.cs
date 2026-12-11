@@ -177,7 +177,7 @@ static void OpenInventory(GameData data, string path)//method OpenInventory
             data.UseHealthPotion();
             break;
         case "2" when hasDragonHeart:
-            Console.WriteLine("\nВы хотите поглотить или уничтожить Сердце Красного Дракона");
+            Console.WriteLine("\nВы хотите поглотить или уничтожить Сердце Красного Дракона?");
             Console.WriteLine("1.Поглотить");
             Console.WriteLine("2.Уничтожить");
             string choice = Console.ReadLine()?.Trim() ?? "";
@@ -193,6 +193,8 @@ static void OpenInventory(GameData data, string path)//method OpenInventory
                     DramaticPrint("Похоже новым Хранителем Подземелья стали вы", 3000);
                     DramaticPrint("\n=== Концовка(1 из 2) 'ЗАПРЕТНЫЙ ПЛОД' ===", 2000);
                     DeleteSave(path);
+                    Console.WriteLine("\nНажмите любую клавишу, чтобы выйти из игры...");
+                    Console.ReadKey(true);
                     Environment.Exit(0);
                     break;
                 case "2":
@@ -207,6 +209,8 @@ static void OpenInventory(GameData data, string path)//method OpenInventory
                     TypewriterPrint($"Хорошо, я дарую тебе {reward}", 35, 2000);
                     DramaticPrint("\n=== Концовка(2 из 2) 'СПАСИТЕЛЬ КОРОЛЕВСТВА' ===", 2000);
                     DeleteSave(path);
+                    Console.WriteLine("\nНажмите любую клавишу, чтобы выйти из игры...");
+                    Console.ReadKey(true);
                     Environment.Exit(0);
                     break;
                 default:
